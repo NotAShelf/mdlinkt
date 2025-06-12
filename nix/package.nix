@@ -3,24 +3,29 @@
   lib,
   ...
 }: let
-  inherit (lib) hasSuffix;
-
-  pname = "mdlinkt";
-  version = "0.1.0";
+  fs = lib.fileset;
 in
   buildGoModule {
-    inherit pname version;
+    pname = "mdlinkt";
+    version = "0.1.0";
 
-    src = builtins.filterSource (path: type: type != "directory" || hasSuffix path != ".nix") ../.;
+    src = fs.toSource {
+      root = ../.;
+      fileset = fs.unions [
+        ../go.mod
+        ../go.sum
+        ../main.go
+      ];
+    };
+
     vendorHash = null;
     ldflags = ["-s" "-w"];
 
-    doCheck = false;
-
     meta = {
-      description = "A CLI tool for checking for dead links in a markdown file";
+      description = "CLI tool for checking for dead links in a markdown file";
+      homepage = "https://github.com/notashelf/mdlinkt";
       license = lib.licenses.gpl3Only;
-      mainProgram = pname;
-      maintainers = with lib.maintainers; [NotAShelf];
+      mainProgram = "mdlinkt";
+      maintainers = [lib.maintainers.NotAShelf];
     };
   }
